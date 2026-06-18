@@ -1,6 +1,8 @@
 # ASTRA — Administration Digital Records & Operations System
 
-> **ASTRA** is an internal web platform built for the Universities in Ghana to manage administrative correspondence, financial records, procurement, dispatch, and reporting — all in one place.
+> **ASTRA** is a comprehensive institutional administration platform designed for universities and higher education institutions in Ghana. It digitalises the full lifecycle of administrative work — from incoming letters and internal memos to financial approvals, procurement, dispatch, and executive reporting — replacing fragmented paper trails and spreadsheets with a single, auditable, role-aware system.
+>
+> Built originally for the University of Ghana Information Technology Directorate, ASTRA is architected to scale across departments, colleges, and directorates. Every action is logged, every document is traceable, and every workflow is enforced through configurable role-based access — giving management real-time visibility into the administrative pulse of the institution.
 
 ---
 
@@ -20,23 +22,43 @@
 
 ---
 
-## Features
+## What ASTRA Covers
 
-| Module | Description |
-|---|---|
-| **Letters** | Track incoming/outgoing correspondence with full audit trail |
-| **Memos** | Author, route, and archive internal memoranda |
-| **Dispatch** | Manage physical/digital dispatch with status tracking |
-| **Finance** | CAPEX/OPEX entries, IGF income & expenditure |
-| **Mobile Money** | Log and reconcile MoMo transactions |
-| **Purchases** | Purchase order tracking and approval workflow |
-| **Imprest** | Imprest request, retirement, and balance management |
-| **Reimbursements** | Staff expense reimbursement claims |
-| **Petty Cash** | Day-to-day petty cash ledger |
-| **Departments** | Multi-department scoping with role-based access |
-| **Reports** | Export to CSV / Excel / PDF |
-| **Admin** | User management, activity logs, system backup |
-| **Shared Links** | Time-limited secure document sharing |
+### 📬 Correspondence Management
+ASTRA tracks every letter and memo that flows through the institution — incoming and outgoing. Each piece of correspondence is assigned a unique reference number, linked to a department, tagged with its current status (received, in review, actioned, closed), and stored with its scanned attachment. Records officers can search, filter, and retrieve any document in seconds. Nothing gets lost.
+
+### 📋 Memos & Internal Communications
+Internal memoranda are authored directly in ASTRA, routed to the appropriate office, and archived against the originating department. The system maintains a full edit history and supports conditional approvals, so the chain of command is always visible and accountable.
+
+### 🚚 Dispatch
+The dispatch module manages the physical and digital movement of documents and items between departments and external parties. Each dispatch is logged with sender, recipient, delivery method, and status — providing a reliable chain-of-custody record that auditors and management can review at any time.
+
+### 💰 Finance — CAPEX, OPEX & IGF
+ASTRA consolidates the institution's financial administration into one place:
+- **CAPEX / OPEX** — Capital and operational expenditure entries are recorded with supporting documentation, approval status, and budget category.
+- **IGF (Internally Generated Funds)** — Income and expenditure for IGF accounts are tracked separately, with each entry linked to the relevant activity or project.
+- **Mobile Money (MoMo)** — Mobile money transactions are logged and reconciled, giving finance officers a complete digital record of all MoMo-based payments and collections.
+
+### 📦 Procurement & Purchases
+Purchase requests originate in ASTRA, pass through the approval workflow, and are archived with their supporting proforma invoices and purchase orders. The procurement module tracks requisitions from initiation through delivery, giving the procurement team and management a clear view of outstanding orders and expenditure commitments.
+
+### 🧾 Imprest Management
+Staff submit imprest requests through ASTRA, which tracks the approved amount, disbursement date, and retirement documentation in one thread. Finance officers can see all outstanding imprests at a glance, chase overdue retirements, and reconcile balances without chasing paper files.
+
+### 💵 Reimbursements & Petty Cash
+Staff expense reimbursement claims are submitted with receipts attached, routed for approval, and tracked through to payment. The petty cash ledger gives a running balance with every transaction recorded — eliminating the cash-box-and-receipt-envelope approach that makes reconciliation painful.
+
+### 🏢 Multi-Department Architecture
+ASTRA is built for institutions, not single offices. Departments are configured in the system, and every record is scoped to its originating department. A finance officer in one college cannot see imprest records from another unless they hold cross-department privileges. Administrators manage their own department; superadmins see everything.
+
+### 📊 Reports & Exports
+Any module in ASTRA can be exported — filter by date range, department, status, or category, then download as **CSV**, **Excel**, or **PDF**. Management reports are generated on demand, formatted cleanly, and suitable for board packs, audit submissions, or internal reviews.
+
+### 🔗 Secure Document Sharing
+ASTRA generates time-limited sharing links for any document — allowing authorised staff to share a letter, memo, or report with an external party without granting them system access. Links expire automatically and are logged against the originating user.
+
+### 🛡️ Admin, Audit & Backup
+The admin panel provides full user management, role assignment, and department configuration. Every create, edit, delete, and login event is written to the activity log with timestamp and IP address — giving security and compliance teams a complete audit trail. System backups (database + uploads) can be triggered and downloaded from within the interface.
 
 ---
 
@@ -57,8 +79,24 @@
 - HTTPS-only (TLS 1.2/1.3, HSTS)
 - `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SameSite=Lax`
 - Role-based access control (superadmin / admin / records / dispatch / finance / procurement / staff)
-- Department-scoped data isolation
-- Full activity log on every write operation
+- Department-scoped data isolation — users only see their own department's records
+- Full activity log on every write operation with IP address capture
+
+---
+
+## Roles
+
+| Role | Access |
+|---|---|
+| `superadmin` | Full access across all departments |
+| `admin` | Department-level administration |
+| `records` | Letters & Memos |
+| `dispatch` | Dispatch module |
+| `finance` | Finance, IGF, MoMo, Imprest, Petty Cash, Reimbursements |
+| `procurement` | Purchases & Requisitions |
+| `staff` | Read-only + own submissions |
+
+Default accounts are created by `init_db.py` with placeholder passwords. **Change them immediately after first login.**
 
 ---
 
@@ -125,22 +163,6 @@ systemctl enable --now itdadmin
 
 ---
 
-## Roles
-
-| Role | Access |
-|---|---|
-| `superadmin` | Full access, cross-department |
-| `admin` | Department admin |
-| `records` | Letters & Memos |
-| `dispatch` | Dispatch module |
-| `finance` | Finance, Imprest, Reimbursements |
-| `procurement` | Purchases, Requisitions |
-| `staff` | Read-only + own submissions |
-
-Default accounts are created by `init_db.py` with placeholder passwords. **Change them immediately after first login.**
-
----
-
 ## Project Structure
 
 ```
@@ -175,14 +197,14 @@ astra/
 
 ## Contributing
 
-This is an internal institutional system. Pull requests from authorized ITD staff only.
+This is an internal institutional system. Pull requests from authorized staff only.
 
 ---
 
 ## License
 
-Internal use — University of Ghana Information Technology Directorate.  
-Not for redistribution without written approval from the Director, IT Directorate.
+Built for university administration in Ghana.  
+Not for redistribution without written approval from the originating institution.
 
 ---
 
