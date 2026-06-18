@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}IGF Income{% endblock %}
+{% block page_title %}Internally Generated Funds (IGF){% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search source…" value="{{ search }}">
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('igf') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('igf_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Record IGF</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#10b981">
+      <div class="icon" style="background:#10b9811a;color:#10b981"><i class="bi bi-bank2"></i></div>
+      <div><div class="label">Total IGF Received</div><div class="value">GHS {{ '{:,.2f}'.format(total) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#ef4444">
+      <div class="icon" style="background:#ef44441a;color:#ef4444"><i class="bi bi-arrow-up-right-circle-fill"></i></div>
+      <div><div class="label">Total Expenditure</div><div class="value">GHS {{ '{:,.2f}'.format(total_exp) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:{% if balance >= 0 %}#3b82f6{% else %}#f97316{% endif %}">
+      <div class="icon" style="background:{% if balance >= 0 %}#3b82f61a;color:#3b82f6{% else %}#f974161a;color:#f97316{% endif %}"><i class="bi bi-wallet-fill"></i></div>
+      <div><div class="label">Net Balance</div><div class="value {% if balance < 0 %}text-danger{% endif %}">GHS {{ '{:,.2f}'.format(balance) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">IGF Entries ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-igf">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Source</th><th>Description</th><th>Amount (GHS)</th><th>Date</th><th>Status</th><th>Doc</th></tr>
+      </thead>
+      <tbody>
+      {% for e in items %}
+      <tr>
+        <td>{{e.ref_number}}</td>
+        <td>{{e.source}}</td>
+        <td>{{(e.description or '—')[:60]}}{% if e.description and e.description|length>60 %}…{% endif %}</td>
+        <td class="fw-600 text-success">{{'{:,.2f}'.format(e.amount)}}</td>
+        <td>{{e.receipt_date}}</td>
+        <td><span class="badge-status status-{{e.status}}">{{e.status|title}}</span></td>
+        <td>
+          {% if e.receipt_path %}
+          <button class="btn btn-sm btn-outline-primary py-0" onclick="previewFile('/uploads/'+{{e.receipt_path|tojson}},{{e.receipt_path.split('/')|last|tojson}})"><i class="bi bi-eye"></i></button>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

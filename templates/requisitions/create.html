@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}New Requisition{% endblock %}
+{% block page_title %}New Requisition{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="form-card">
+  <h5 class="mb-3"><i class="bi bi-file-earmark-ruled-fill me-2 text-primary"></i>New Requisition</h5>
+
+  {# Form type tabs #}
+  <ul class="nav nav-pills mb-4" id="reqTabs">
+    <li class="nav-item">
+      <a class="nav-link {% if form_type=='online' %}active{% endif %}" href="{{ url_for('requisitions_create', type='online') }}">
+        <i class="bi bi-laptop me-1"></i>Online Form
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if form_type=='manual' %}active{% endif %}" href="{{ url_for('requisitions_create', type='manual') }}">
+        <i class="bi bi-file-earmark-arrow-up me-1"></i>Upload Manual Form
+      </a>
+    </li>
+  </ul>
+
+  <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="form_type" value="{{ form_type }}">
+    <div class="row g-3">
+      {# Common fields #}
+      <div class="col-12"><label class="form-label">Requisition Title / Subject *</label>
+        <input type="text" name="title" class="form-control" required placeholder="e.g. Office Supplies for Q2"></div>
+      <div class="col-md-6"><label class="form-label">ITS Code</label>
+        <input type="text" name="its_code" class="form-control" placeholder="e.g. ITS-2026-001"></div>
+      <div class="col-md-6"><label class="form-label">Requested By *</label>
+        <input type="text" name="requested_by" class="form-control" required value="{{ current_user.full_name }}"></div>
+      <div class="col-md-6"><label class="form-label">Department</label>
+        <input type="text" name="department" class="form-control" value="{{ current_user.department or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Date Required *</label>
+        <input type="date" name="req_date" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Priority</label>
+        <select name="priority" class="form-select">
+          <option value="low">Low</option>
+          <option value="normal" selected>Normal</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select></div>
+      <div class="col-12"><label class="form-label">Purpose / Justification</label>
+        <textarea name="purpose" class="form-control" rows="2" placeholder="Why is this requisition needed?"></textarea></div>
+
+      {% if form_type == 'online' %}
+      {# Online: dynamic items table #}
+      <div class="col-12">
+        <label class="form-label fw-semibold">Items / Services Requested</label>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm mb-2" id="itemsTable">
+            <thead class="table-light">
+              <tr>
+                <th style="width:40%">Item / Description</th>
+                <th style="width:15%">Qty</th>
+                <th style="width:20%">Unit Price (GHS)</th>
+                <th style="width:18%">Subtotal</th>
+                <th style="width:7%"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+              <tr>
+                <td><input type="text" name="item_name[]" class="form-control form-control-sm" placeholder="Item name" required></td>
+                <td><input type="number" name="item_qty[]" class="form-control form-control-sm item-qty" min="1" step="1" value="1"></td>
+                <td><input type="number" name="item_price[]" class="form-control form-control-sm item-price" min="0" step="0.01" value="0.00"></td>
+                <td><span class="item-sub">0.00</span></td>
+                <td><button type="button" class="btn btn-xs btn-sm btn-outline-danger remove-row"><i class="bi bi-x"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <button type="button" class="btn btn-sm btn-outline-primary" id="addRow"><i class="bi bi-plus me-1"></i>Add Row</button>
+          <div class="fw-600">Total: GHS <span id="grandTotal">0.00</span></div>
+        </div>
+      </div>
+      {% else %}
+      {# Manual: file upload #}
+      <div class="col-md-6"><label class="form-label">Estimated Total Amount (GHS)</label>
+        <input type="number" step="0.01" name="total_amount" class="form-control" placeholder="0.00"></div>
+      <div class="col-12">
+        <label class="form-label">Upload Requisition Form *</label>
+        <input type="file" name="req_file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+        <div class="form-text">Upload the completed physical/scanned requisition form (PDF, image, or Word document)</div>
+      </div>
+      {% endif %}
+
+      <div class="col-12"><label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea></div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-send me-1"></i>Submit Requisition</button>
+      <a href="{{ url_for('requisitions') }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div></div>
+{% endblock %}
+{% block extra_js %}
+{% if form_type == 'online' %}
+<script>
+function calcRow(row){
+  var qty=parseFloat(row.querySelector('.item-qty').value)||0;
+  var price=parseFloat(row.querySelector('.item-price').value)||0;
+  var sub=qty*price;
+  row.querySelector('.item-sub').textContent=sub.toFixed(2);
+}
+function calcTotal(){
+  var t=0;
+  document.querySelectorAll('#itemsBody tr').forEach(function(row){
+    var s=parseFloat(row.querySelector('.item-sub').textContent)||0;
+    t+=s;
+  });
+  document.getElementById('grandTotal').textContent=t.toFixed(2);
+}
+document.getElementById('itemsBody').addEventListener('input',function(e){
+  var row=e.target.closest('tr');
+  if(row){calcRow(row);calcTotal();}
+});
+document.getElementById('addRow').addEventListener('click',function(){
+  var tbody=document.getElementById('itemsBody');
+  var first=tbody.querySelector('tr');
+  var clone=first.cloneNode(true);
+  clone.querySelectorAll('input').forEach(function(i){i.value=i.type==='number'?'0':''});
+  clone.querySelector('.item-sub').textContent='0.00';
+  tbody.appendChild(clone);
+});
+document.getElementById('itemsBody').addEventListener('click',function(e){
+  if(e.target.closest('.remove-row')){
+    var rows=document.querySelectorAll('#itemsBody tr');
+    if(rows.length>1){e.target.closest('tr').remove();calcTotal();}
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

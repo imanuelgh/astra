@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Register Letter{% endblock %}
+{% block page_title %}Register Letter{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="form-card">
+  <h5 class="mb-4 fw-600"><i class="bi bi-envelope-plus me-2 text-primary"></i>Register Letter</h5>
+  <form method="POST" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Direction *</label>
+        <select name="direction" class="form-select" required>
+          <option value="incoming">Incoming</option>
+          <option value="outgoing">Outgoing</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Priority</label>
+        <select name="priority" class="form-select">
+          <option value="low">Low</option>
+          <option value="normal" selected>Normal</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Sender</label>
+        <input type="text" name="sender" class="form-control" placeholder="Person / Organisation">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Recipient</label>
+        <input type="text" name="recipient" class="form-control" placeholder="Person / Department">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Subject *</label>
+        <input type="text" name="subject" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Department</label>
+        <input type="text" name="department" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Letter Date</label>
+        <input type="date" name="letter_date" class="form-control">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Body / Content</label>
+        <textarea name="body" class="form-control" rows="5" placeholder="Letter content or summary…"></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Attach Scanned Document</label>
+        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+        <div class="form-text">PDF, Word, or image. Max 50 MB.</div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-save me-2"></i>Register</button>
+      <a href="{{ url_for('letters') }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div>
+</div>
+{% endblock %}

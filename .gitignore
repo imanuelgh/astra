@@ -1,0 +1,40 @@
+# Secrets — never commit
+.env
+*.key
+*.pem
+*.crt
+
+# Uploads — institutional documents (not for version control)
+uploads/
+
+# Backups
+backups/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Flask / SQLAlchemy migrations (optional — include if you use flask-migrate)
+# migrations/
+
+# Bak files
+*.bak*
+*_bak_*
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+Thumbs.db
+
+# Static assets — add your own campus background image, not tracked here
+static/background.jpg

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Exports{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% set modules = [
+    ('letters','envelope','Letters Registry','All incoming and outgoing letters'),
+    ('memos','file-text','Internal Memos','All memo records'),
+    ('dispatch','send','Dispatch Records','All dispatch and delivery records'),
+    ('momo','phone','MoMo Transactions','Mobile money transaction log'),
+    ('finance','bar-chart','CAPEX / OPEX','Capital and operational expenses'),
+    ('purchases','cart3','Office Purchases','All office purchase records'),
+    ('imprest','cash-stack','Imprest / Petty Cash','Imprest issuance and retirement'),
+    ('reimbursements','receipt','Reimbursements','Staff reimbursement requests'),
+  ] %}
+  {% for mod, icon, title, desc in modules %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:42px;height:42px;background:#f0f4ff;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#003580;font-size:1.3rem">
+            <i class="bi bi-{{icon}}"></i></div>
+          <div><div class="fw-600">{{title}}</div><div class="text-muted small">{{desc}}</div></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{{ url_for('reports_export', module=mod, format='csv') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-filetype-csv me-1"></i>CSV</a>
+          <a href="{{ url_for('reports_export', module=mod, format='excel') }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+          <a href="{{ url_for('reports_export', module=mod, format='pdf') }}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

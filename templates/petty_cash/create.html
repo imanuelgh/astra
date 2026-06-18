@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Record Petty Cash{% endblock %}
+{% block page_title %}Record Petty Cash{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="form-card">
+  <h5 class="mb-4"><i class="bi bi-wallet2 me-2 text-success"></i>Record Petty Cash Expense</h5>
+  <form method="POST" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label">Description *</label>
+        <input type="text" name="description" class="form-control" required placeholder="e.g. Purchase of printer paper"></div>
+      <div class="col-md-6"><label class="form-label">Paid To *</label>
+        <input type="text" name="paid_to" class="form-control" required placeholder="Person or vendor name"></div>
+      <div class="col-md-6"><label class="form-label">Department</label>
+        <input type="text" name="department" class="form-control" value="{{ current_user.department or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          <option value="">— Select Category —</option>
+          {% for cat in ['Stationery','Transport','Refreshments','Maintenance','Utilities','Postage','Cleaning','Other'] %}
+          <option>{{cat}}</option>
+          {% endfor %}
+        </select></div>
+      <div class="col-md-6"><label class="form-label">Amount (GHS) *</label>
+        <input type="number" step="0.01" name="amount" class="form-control" required placeholder="0.00"></div>
+      <div class="col-md-6"><label class="form-label">Transaction Date *</label>
+        <input type="date" name="transaction_date" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Receipt</label>
+        <input type="file" name="receipt" class="form-control" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="col-12"><label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-save me-1"></i>Record Petty Cash</button>
+      <a href="{{ url_for('petty_cash') }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div></div>
+{% endblock %}

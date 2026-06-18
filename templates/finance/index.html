@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}CAPEX / OPEX{% endblock %}
+{% block page_title %}CAPEX & OPEX Management{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#003580">
+      <div class="icon" style="background:#0035801a;color:#003580"><i class="bi bi-pc-display"></i></div>
+      <div><div class="label">CAPEX Approved</div><div class="value">GHS {{ '{:,.0f}'.format(capex_total) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#f59e0b">
+      <div class="icon" style="background:#f59e0b1a;color:#f59e0b"><i class="bi bi-tools"></i></div>
+      <div><div class="label">OPEX Approved</div><div class="value">GHS {{ '{:,.0f}'.format(opex_total) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search…" value="{{ search }}">
+    <select name="type" class="form-select form-select-sm" style="width:110px">
+      <option value="">All Type</option>
+      <option value="CAPEX" {% if etype=='CAPEX' %}selected{% endif %}>CAPEX</option>
+      <option value="OPEX" {% if etype=='OPEX' %}selected{% endif %}>OPEX</option>
+    </select>
+    <select name="status" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Status</option>
+      {% for s in ['pending','approved','rejected'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('finance') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('finance_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Add Expense</a>
+</div>
+<div class="card">
+  <div class="card-header">Expenses ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-finance">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Type</th><th>Category</th><th>Description</th><th>Dept</th><th>Amount (GHS)</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for e in items %}
+      <tr>
+        <td>{{e.ref_number}}</td>
+        <td><span class="badge {% if e.expense_type=='CAPEX' %}bg-primary{% else %}bg-warning text-dark{% endif %}">{{e.expense_type}}</span></td>
+        <td>{{e.category}}</td>
+        <td>{{e.description[:50]}}{% if e.description|length>50 %}…{% endif %}</td>
+        <td>{{e.department or '—'}}</td>
+        <td class="fw-600">{{'{:,.2f}'.format(e.amount)}}</td>
+        <td><span class="badge-status status-{{e.approval_status}}">{{e.approval_status|title}}</span></td>
+        <td>{{e.expense_date}}</td>
+        <td>
+          {% if e.approval_status == 'pending' and current_user.has_role('finance') %}
+          <form method="POST" action="{{ url_for('finance_approve', eid=e.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="approved">
+            <button class="btn btn-xs btn-sm btn-success py-0">✓</button>
+          </form>
+          <form method="POST" action="{{ url_for('finance_approve', eid=e.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="rejected">
+            <button class="btn btn-xs btn-sm btn-danger py-0">✗</button>
+          </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

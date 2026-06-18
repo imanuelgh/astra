@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Mobile Money{% endblock %}
+{% block page_title %}Mobile Money Transactions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search sender / txn ID…" value="{{ search }}">
+    <button class="btn btn-sm btn-secondary">Search</button>
+    <a href="{{ url_for('momo') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('momo_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Record Transaction</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#10b981">
+      <div class="icon" style="background:#10b9811a;color:#10b981"><i class="bi bi-phone-fill"></i></div>
+      <div><div class="label">Total Received</div><div class="value">GHS {{ '%.2f'|format(total) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">Transactions ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-momo">
+      <thead class="table-light">
+        <tr><th>Txn ID</th><th>Sender</th><th>Phone</th><th>Network</th><th>Amount (GHS)</th><th>Purpose</th><th>Date</th><th>Proof</th></tr>
+      </thead>
+      <tbody>
+      {% for t in items %}
+      <tr>
+        <td><code>{{t.transaction_id}}</code></td>
+        <td>{{t.sender_name}}</td>
+        <td>{{t.phone_number}}</td>
+        <td>{{t.network or '—'}}</td>
+        <td class="fw-600 text-success">{{'{:,.2f}'.format(t.amount)}}</td>
+        <td>{{t.purpose[:50]}}{% if t.purpose|length>50 %}…{% endif %}</td>
+        <td>{{t.transaction_date}}</td>
+        <td>{% if t.proof_path %}<button class="btn btn-sm btn-outline-primary py-0" onclick="previewFile('/uploads/'+{{t.proof_path|tojson}},{{t.proof_path.split('/')|last|tojson}})"><i class="bi bi-eye me-1"></i>Preview</button>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

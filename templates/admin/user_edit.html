@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+{% block page_title %}Edit User: {{ u.username }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="card">
+  <div class="card-header"><i class="bi bi-person-gear me-2"></i>Edit User Account</div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('admin_user_edit', uid=u.id) }}">
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="full_name" class="form-control" value="{{ u.full_name }}" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ u.email }}" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Username</label>
+          <input type="text" name="username" class="form-control" value="{{ u.username }}"
+                 required pattern="[a-zA-Z0-9._\-]+" title="Letters, numbers, dots, dashes only"
+                 autocomplete="off">
+          <div class="form-text">Must be unique. Stored lowercase.</div>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Display Department</label>
+          <input type="text" name="department" class="form-control" value="{{ u.department or '' }}"
+                 placeholder="e.g. Finance Section">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold">Role</label>
+          <select name="role" class="form-select">
+            {% for val, label in ROLES.items() %}
+            {% if val != 'superadmin' or current_user.is_superadmin %}
+            <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      {% if current_user.is_superadmin %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Assign to Department</label>
+        <select name="dept_id" class="form-select">
+          <option value="">— None (Superadmin only) —</option>
+          {% for d in depts %}
+          <option value="{{ d.id }}" {% if u.dept_id == d.id %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <hr class="my-3">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Reset Password <span class="text-muted small fw-normal">(leave blank to keep current)</span></label>
+        <input type="password" name="new_password" class="form-control" placeholder="New password">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-ug"><i class="bi bi-check-circle me-1"></i>Save Changes</button>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-light">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<!-- ── Stats row ── -->
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('letters_total',   'bi-envelope-fill',     '#003580', 'Total Letters',   ''),
+    ('letters_pending', 'bi-hourglass-split',    '#f59e0b', 'Pending Letters', ''),
+    ('memos_total',     'bi-file-text-fill',     '#8b5cf6', 'Memos',           ''),
+    ('dispatch_pending','bi-send-fill',          '#ef4444', 'Pending Dispatch',''),
+  ] %}
+  {% for key, icon, color, label, _ in cards %}
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="border-left-color:{{color}}">
+      <div class="icon" style="background:{{color}}1a;color:{{color}}"><i class="bi {{icon}}"></i></div>
+      <div><div class="label">{{label}}</div><div class="value">{{stats[key]|int}}</div></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="border-left-color:#10b981">
+      <div class="icon" style="background:#10b9811a;color:#10b981"><i class="bi bi-phone-fill"></i></div>
+      <div><div class="label">MoMo This Month</div><div class="value">GHS {{ '%.0f'|format(stats.momo_month) }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="border-left-color:#6366f1">
+      <div class="icon" style="background:#6366f11a;color:#6366f1"><i class="bi bi-bar-chart-fill"></i></div>
+      <div><div class="label">CAPEX Approved</div><div class="value">GHS {{ '%.0f'|format(stats.capex_total) }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="border-left-color:#f97316">
+      <div class="icon" style="background:#f973161a;color:#f97316"><i class="bi bi-cart3"></i></div>
+      <div><div class="label">Purchases (Month)</div><div class="value">GHS {{ '%.0f'|format(stats.purchases_month) }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="border-left-color:#ec4899">
+      <div class="icon" style="background:#ec48991a;color:#ec4899"><i class="bi bi-receipt"></i></div>
+      <div><div class="label">Pending Reimbursements</div><div class="value">{{stats.reimb_pending}}</div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Requisitions + Petty Cash stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('requisitions') }}" class="text-decoration-none">
+    <div class="stat-card" style="border-left-color:#0ea5e9">
+      <div class="icon" style="background:#0ea5e91a;color:#0ea5e9"><i class="bi bi-file-earmark-ruled-fill"></i></div>
+      <div><div class="label">Pending Requisitions</div><div class="value">{{stats.requisitions_pending}}</div></div>
+    </div></a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('requisitions') }}" class="text-decoration-none">
+    <div class="stat-card" style="border-left-color:#6366f1">
+      <div class="icon" style="background:#6366f11a;color:#6366f1"><i class="bi bi-file-earmark-check-fill"></i></div>
+      <div><div class="label">Total Requisitions</div><div class="value">{{stats.requisitions_total}}</div></div>
+    </div></a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('petty_cash') }}" class="text-decoration-none">
+    <div class="stat-card" style="border-left-color:#10b981">
+      <div class="icon" style="background:#10b9811a;color:#10b981"><i class="bi bi-wallet2"></i></div>
+      <div><div class="label">Petty Cash This Month</div><div class="value">GHS {{ '%.0f'|format(stats.pettycash_month) }}</div></div>
+    </div></a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('petty_cash') }}" class="text-decoration-none">
+    <div class="stat-card" style="border-left-color:#f59e0b">
+      <div class="icon" style="background:#f59e0b1a;color:#f59e0b"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="label">Pending Petty Cash</div><div class="value">{{stats.pettycash_pending}}</div></div>
+    </div></a>
+  </div>
+</div>
+
+<!-- ── Charts + recent ── -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-graph-up me-2 text-primary"></i>Letters — Last 6 Months</span>
+      </div>
+      <div class="card-body"><canvas id="lettersChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-pie-chart me-2 text-warning"></i>CAPEX vs OPEX</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="finChart" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent tables ── -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-envelope me-2"></i>Recent Letters</span>
+        <a href="{{ url_for('letters') }}" class="btn btn-sm btn-ug">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light"><tr><th>Ref</th><th>Subject</th><th>Dir</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for l in recent_letters %}
+          <tr>
+            <td><a href="{{ url_for('letter_detail', lid=l.id) }}">{{l.ref_number}}</a></td>
+            <td>{{l.subject[:40]}}{% if l.subject|length > 40 %}…{% endif %}</td>
+            <td><span class="badge-status status-{{l.direction}}">{{l.direction}}</span></td>
+            <td><span class="badge-status status-{{l.status}}">{{l.status|replace('_',' ')}}</span></td>
+          </tr>
+          {% else %}<tr><td colspan="4" class="text-center text-muted py-3">No letters yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-send me-2"></i>Recent Dispatch</span>
+        <a href="{{ url_for('dispatch') }}" class="btn btn-sm btn-ug">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light"><tr><th>Ref</th><th>Recipient</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for d in recent_dispatch %}
+          <tr>
+            <td>{{d.ref_number}}</td>
+            <td>{{d.recipient_name}}</td>
+            <td><span class="badge-status status-{{d.status}}">{{d.status}}</span></td>
+          </tr>
+          {% else %}<tr><td colspan="3" class="text-center text-muted py-3">No dispatches yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Requisitions + Petty Cash -->
+<div class="row g-3 mt-0">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-file-earmark-ruled me-2 text-primary"></i>Recent Requisitions</span>
+        <a href="{{ url_for('requisitions') }}" class="btn btn-sm btn-ug">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light"><tr><th>Ref</th><th>Title</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for r in recent_requisitions %}
+          <tr>
+            <td>{{r.ref_number}}</td>
+            <td>{{r.title[:35]}}{% if r.title|length > 35 %}...{% endif %}</td>
+            <td>{% if r.form_type == 'online' %}<span class="badge bg-primary bg-opacity-10 text-primary" style="font-size:10px">Online</span>{% else %}<span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size:10px">Manual</span>{% endif %}</td>
+            <td>{{ '{:,.0f}'.format(r.total_amount or 0) }}</td>
+            <td><span class="badge-status status-{{r.status}}">{{r.status|title}}</span></td>
+          </tr>
+          {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No requisitions yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-wallet2 me-2 text-success"></i>Recent Petty Cash</span>
+        <a href="{{ url_for('petty_cash') }}" class="btn btn-sm btn-ug">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+          <thead class="table-light"><tr><th>Ref</th><th>Description</th><th>Paid To</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for pc in recent_pettycash %}
+          <tr>
+            <td>{{pc.ref_number}}</td>
+            <td>{{pc.description[:30]}}{% if pc.description|length > 30 %}...{% endif %}</td>
+            <td>{{pc.paid_to}}</td>
+            <td class="fw-600">{{ '{:,.2f}'.format(pc.amount) }}</td>
+            <td><span class="badge-status status-{{pc.status}}">{{pc.status|title}}</span></td>
+          </tr>
+          {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No petty cash entries yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const labels = {{ chart_labels | tojson }};
+const inData  = {{ chart_in  | tojson }};
+const outData = {{ chart_out | tojson }};
+
+new Chart(document.getElementById('lettersChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {label:'Incoming', data: inData,  backgroundColor:'rgba(0,53,128,.7)',  borderRadius:4},
+      {label:'Outgoing', data: outData, backgroundColor:'rgba(255,184,28,.8)', borderRadius:4}
+    ]
+  },
+  options: {responsive:true, plugins:{legend:{position:'top'}},
+    scales:{y:{beginAtZero:true, ticks:{stepSize:1}}}}
+});
+
+new Chart(document.getElementById('finChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['CAPEX', 'OPEX'],
+    datasets:[{data:[{{ stats.capex_total }}, {{ stats.opex_total }}],
+      backgroundColor:['#003580','#ffb81c'], borderWidth:2}]
+  },
+  options:{responsive:true, cutout:'65%', plugins:{legend:{position:'bottom'}}}
+});
+</script>
+{% endblock %}

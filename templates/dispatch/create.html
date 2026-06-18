@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}New Dispatch{% endblock %}
+{% block page_title %}Create Dispatch{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="form-card">
+  <h5 class="mb-4 fw-600"><i class="bi bi-send me-2 text-primary"></i>New Dispatch</h5>
+  <form method="POST">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label">Description *</label>
+        <input type="text" name="description" class="form-control" required placeholder="What is being dispatched?">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Link to Letter (optional)</label>
+        <select name="letter_id" class="form-select">
+          <option value="">— None —</option>
+          {% for l in letters %}
+          <option value="{{l.id}}">{{l.ref_number}} — {{l.subject[:60]}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6"><label class="form-label">Recipient Name *</label>
+        <input type="text" name="recipient_name" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Recipient Department</label>
+        <input type="text" name="recipient_dept" class="form-control"></div>
+      <div class="col-md-6"><label class="form-label">Recipient Phone</label>
+        <input type="text" name="recipient_phone" class="form-control"></div>
+      <div class="col-md-6"><label class="form-label">Courier / Driver</label>
+        <input type="text" name="courier" class="form-control"></div>
+      <div class="col-12"><label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-send me-1"></i>Create Dispatch</button>
+      <a href="{{ url_for('dispatch') }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Petty Cash{% endblock %}
+{% block page_title %}Petty Cash{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <form class="d-flex gap-2" method="GET">
+    <select name="status" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Status</option>
+      {% for s in ['pending','approved','paid','rejected'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('petty_cash') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('petty_cash_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Record Petty Cash</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#10b981">
+      <div class="icon" style="background:#10b9811a;color:#10b981"><i class="bi bi-wallet2"></i></div>
+      <div><div class="label">Total Paid Out</div><div class="value">GHS {{ '{:,.2f}'.format(total_paid) }}</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#f59e0b">
+      <div class="icon" style="background:#f59e0b1a;color:#f59e0b"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="label">Pending Approval</div><div class="value">{{ pending_count }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-pc">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Description</th><th>Paid To</th><th>Dept</th><th>Category</th><th>Amount (GHS)</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for pc in items %}
+      <tr>
+        <td>{{pc.ref_number}}</td>
+        <td>{{pc.description}}</td>
+        <td>{{pc.paid_to}}</td>
+        <td>{{pc.department or '—'}}</td>
+        <td>{{pc.category or '—'}}</td>
+        <td class="fw-600">{{'{:,.2f}'.format(pc.amount)}}</td>
+        <td><span class="badge-status status-{{pc.status}}">{{pc.status|title}}</span></td>
+        <td>{{pc.transaction_date}}</td>
+        <td>
+          <div class="d-flex gap-1">
+            {% if pc.receipt_path %}
+            <a href="/uploads/{{pc.receipt_path}}" target="_blank" class="btn btn-xs btn-sm btn-light" title="Receipt"><i class="bi bi-receipt"></i></a>
+            {% endif %}
+            {% if pc.status == 'pending' and current_user.has_role('admin','finance') %}
+            <button class="btn btn-xs btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#pcModal{{pc.id}}" title="Update"><i class="bi bi-check2-circle"></i></button>
+            {% endif %}
+          </div>
+          {% if pc.status == 'pending' and current_user.has_role('admin','finance') %}
+          <div class="modal fade" id="pcModal{{pc.id}}" tabindex="-1">
+            <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+              <div class="modal-header"><h6 class="modal-title">Update {{pc.ref_number}}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+              <form method="POST" action="{{ url_for('petty_cash_status', pcid=pc.id) }}">
+                <div class="modal-body">
+                  <label class="form-label small">New Status</label>
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="approved">Approved</option>
+                    <option value="paid">Paid</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+                <div class="modal-footer"><button class="btn btn-sm btn-ug">Update</button></div>
+              </form>
+            </div></div>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

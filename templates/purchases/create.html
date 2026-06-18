@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Record Purchase{% endblock %}
+{% block page_title %}Record Purchase{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="form-card">
+  <h5 class="mb-4"><i class="bi bi-cart3 me-2 text-warning"></i>Record Office Purchase</h5>
+  <form method="POST" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label">Item Name *</label>
+        <input type="text" name="item_name" class="form-control" required placeholder="e.g. A4 Paper, Printer Ink, Soap"></div>
+      <div class="col-md-4"><label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          <option value="">Select…</option>
+          <option>Stationery</option><option>Cleaning Materials</option>
+          <option>Toiletries</option><option>Printer Consumables</option>
+          <option>Office Equipment</option><option>Other</option>
+        </select></div>
+      <div class="col-md-4"><label class="form-label">Quantity *</label>
+        <input type="number" name="quantity" class="form-control" required min="1" value="1" id="qty"></div>
+      <div class="col-md-4"><label class="form-label">Unit Price (GHS) *</label>
+        <input type="number" step="0.01" name="unit_price" class="form-control" required id="uprice"></div>
+      <div class="col-md-4"><label class="form-label">Total</label>
+        <input type="text" class="form-control bg-light" id="total" readonly placeholder="Auto-calculated"></div>
+      <div class="col-md-6"><label class="form-label">Supplier</label>
+        <input type="text" name="supplier" class="form-control"></div>
+      <div class="col-md-6"><label class="form-label">Purchase Date *</label>
+        <input type="date" name="purchase_date" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Staff Responsible</label>
+        <input type="text" name="staff_responsible" class="form-control" value="{{ current_user.full_name }}"></div>
+      <div class="col-md-6"><label class="form-label">Receipt Upload</label>
+        <input type="file" name="receipt" class="form-control" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="col-12"><label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-save me-1"></i>Save</button>
+      <a href="{{ url_for('purchases') }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function updateTotal(){
+  const q=parseFloat(document.getElementById('qty').value)||0;
+  const p=parseFloat(document.getElementById('uprice').value)||0;
+  document.getElementById('total').value='GHS '+( q*p ).toFixed(2);
+}
+document.getElementById('qty').addEventListener('input',updateTotal);
+document.getElementById('uprice').addEventListener('input',updateTotal);
+</script>
+{% endblock %}

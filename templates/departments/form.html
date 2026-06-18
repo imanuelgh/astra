@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{% if dept %}Edit Department{% else %}New Department{% endif %}{% endblock %}
+{% block page_title %}{% if dept %}Edit: {{ dept.name }}{% else %}New Department{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-7">
+<div class="card">
+  <div class="card-header"><i class="bi bi-building me-2"></i>Department Details</div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Department Name <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" required
+               value="{{ dept.name if dept else '' }}" placeholder="e.g. Finance Department">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Short Code <span class="text-danger">*</span></label>
+        <input type="text" name="code" class="form-control" required maxlength="20"
+               value="{{ dept.code if dept else '' }}" placeholder="e.g. FIN, ITD, PROC"
+               style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+        <div class="form-text">Unique acronym. Used in reference numbers and backup filenames.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Administrative Officer / Head</label>
+        <input type="text" name="head_name" class="form-control"
+               value="{{ dept.head_name if dept else '' }}" placeholder="Full name of department head">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <textarea name="description" class="form-control" rows="3"
+          placeholder="Brief description of this department">{{ dept.description if dept else '' }}</textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-ug">
+          <i class="bi bi-check-circle me-1"></i>{% if dept %}Save Changes{% else %}Create Department{% endif %}
+        </button>
+        <a href="{{ url_for('depts') }}" class="btn btn-light">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% if not dept %}
+<div class="alert alert-info mt-3 small">
+  <i class="bi bi-lightbulb me-1"></i>
+  After creating a department, go to <strong>Users</strong> and create a user with the
+  <strong>Department Administrator</strong> role, then assign them to this department.
+  That user will become the department&apos;s admin.
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

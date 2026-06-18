@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Dispatch{% endblock %}
+{% block page_title %}Dispatch & Receiving{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search…" value="{{ search }}">
+    <select name="status" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Status</option>
+      {% for s in ['pending','delivered','returned'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('dispatch') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('dispatch_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>New Dispatch</a>
+</div>
+<div class="card">
+  <div class="card-header">Dispatch Records ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-dispatch">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Description</th><th>Recipient</th><th>Dept</th><th>Courier</th><th>Status</th><th>Dispatched</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for d in items %}
+      <tr>
+        <td>{{d.ref_number}}</td>
+        <td>{{d.description[:50]}}{% if d.description|length>50 %}…{% endif %}</td>
+        <td>{{d.recipient_name}}</td>
+        <td>{{d.recipient_dept or '—'}}</td>
+        <td>{{d.courier or '—'}}</td>
+        <td><span class="badge-status status-{{d.status}}">{{d.status|title}}</span></td>
+        <td>{{d.dispatched_at.strftime('%d %b %Y') if d.dispatched_at else '—'}}</td>
+        <td>
+          {% if d.status == 'pending' %}
+          <form method="POST" action="{{ url_for('dispatch_update', did=d.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="delivered">
+            <button class="btn btn-xs btn-sm btn-success py-0">Delivered</button>
+          </form>
+          <form method="POST" action="{{ url_for('dispatch_update', did=d.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="returned">
+            <button class="btn btn-xs btn-sm btn-danger py-0">Returned</button>
+          </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

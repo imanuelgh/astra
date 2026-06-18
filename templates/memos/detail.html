@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{memo.ref_number}}{% endblock %}
+{% block page_title %}Memo — {{memo.ref_number}}{% endblock %}
+{% block content %}
+<div class="col-lg-9 mx-auto">
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-file-text me-2"></i>{{memo.ref_number}}</span>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge-status status-{{memo.status}}">{{memo.status|title}}</span>
+      {% if memo.returned_at %}
+      <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Cycle Closed</span>
+      {% endif %}
+      <a href="{{ url_for('memo_edit', mid=memo.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil me-1"></i>Edit</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <dl class="row small">
+      <dt class="col-sm-3">Title</dt><dd class="col-sm-9"><strong>{{memo.title}}</strong></dd>
+      <dt class="col-sm-3">From</dt><dd class="col-sm-9">{{memo.author_name}} — {{memo.from_dept or '—'}}</dd>
+      <dt class="col-sm-3">To</dt><dd class="col-sm-9">{{memo.to_dept or '—'}}</dd>
+      <dt class="col-sm-3">Minuted To</dt>
+      <dd class="col-sm-9">
+        {% if memo.minuted_to_name %}
+        <span class="badge bg-info text-dark"><i class="bi bi-person me-1"></i>{{memo.minuted_to_name}}</span>
+        {% else %}—{% endif %}
+      </dd>
+      <dt class="col-sm-3">Priority</dt><dd class="col-sm-9"><span class="pri-{{memo.priority}}">{{memo.priority|title}}</span></dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{memo.memo_date or memo.created_at.strftime('%d %b %Y')}}</dd>
+      {% if memo.returned_at %}
+      <dt class="col-sm-3">Returned</dt><dd class="col-sm-9 text-success"><i class="bi bi-check-circle me-1"></i>{{memo.returned_at.strftime('%d %b %Y %H:%M')}}</dd>
+      {% endif %}
+    </dl>
+    <hr>
+    <div style="white-space:pre-wrap;font-size:.9rem">{{memo.body}}</div>
+    {% if memo.file_path %}
+    <hr><button class="btn btn-sm btn-outline-primary" onclick="previewFile('/uploads/'+{{memo.file_path|tojson}},{{memo.file_path.split('/')|last|tojson}})"><i class="bi bi-eye me-1"></i>Preview Attachment</button><a href="/uploads/{{memo.file_path}}" target="_blank" class="btn btn-sm btn-light ms-1"><i class="bi bi-download"></i></a>
+    {% endif %}
+  </div>
+</div>
+
+{% if memo.feedback or (memo.minutee and memo.status != 'archived') %}
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-chat-left-text me-2"></i>Feedback / Response</div>
+  <div class="card-body">
+    {% if memo.feedback %}
+    <div class="alert alert-info mb-3" style="white-space:pre-wrap">{{memo.feedback}}</div>
+    {% endif %}
+    {% if memo.status != 'archived' %}
+    <form method="POST" action="{{ url_for('memo_feedback', mid=memo.id) }}">
+      <label class="form-label small">Record Feedback</label>
+      <textarea name="feedback" class="form-control form-control-sm mb-2" rows="3" placeholder="Enter feedback or response from the minuted person…">{{memo.feedback or ''}}</textarea>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary">Save Feedback</button>
+        <button type="submit" name="mark_returned" value="1" class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i>Save &amp; Mark Returned (Close Cycle)</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if memo.status not in ('archived',) %}
+<div class="d-flex gap-2">
+  {% if memo.status == 'draft' %}
+  <form method="POST" action="{{ url_for('memos_create') }}" style="display:none" id="issue-form">
+  </form>
+  {% endif %}
+  <form method="POST" action="{{ url_for('memo_close', mid=memo.id) }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Archive this memo and close the cycle?')"><i class="bi bi-archive me-1"></i>Close Cycle &amp; Archive</button>
+  </form>
+</div>
+{% endif %}
+
+<a href="{{ url_for('memos') }}" class="btn btn-sm btn-light mt-3"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+{% endblock %}

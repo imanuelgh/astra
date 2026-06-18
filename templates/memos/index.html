@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Memos{% endblock %}
+{% block page_title %}Internal Memos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search…" value="{{ search }}">
+    <select name="status" class="form-select form-select-sm" style="width:120px">
+      <option value="">All</option>
+      {% for s in ['draft','issued','archived'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('memos') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('memos_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>New Memo</a>
+</div>
+<div class="card">
+  <div class="card-header">Memos ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-memos">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Title</th><th>From</th><th>To</th><th>Priority</th><th>Status</th><th>Date</th><th>View</th></tr>
+      </thead>
+      <tbody>
+      {% for m in items %}
+      <tr>
+        <td>{{m.ref_number}}</td>
+        <td>{{m.title[:60]}}{% if m.title|length>60 %}…{% endif %}</td>
+        <td>{{m.from_dept or m.author_name or '—'}}</td>
+        <td>{{m.to_dept or '—'}}</td>
+        <td><span class="pri-{{m.priority}}">{{m.priority|title}}</span></td>
+        <td><span class="badge-status status-{{m.status}}">{{m.status|title}}</span></td>
+        <td>{{m.memo_date or m.created_at.strftime('%d %b %Y')}}</td>
+        <td><a href="{{ url_for('memo_detail', mid=m.id) }}" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

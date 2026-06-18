@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Purchases{% endblock %}
+{% block page_title %}Office Purchases{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search item…" value="{{ search }}">
+    <button class="btn btn-sm btn-secondary">Search</button>
+    <a href="{{ url_for('purchases') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('purchases_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Record Purchase</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#f97316">
+      <div class="icon" style="background:#f973161a;color:#f97316"><i class="bi bi-cart-check"></i></div>
+      <div><div class="label">Total Purchases</div><div class="value">GHS {{ '{:,.2f}'.format(total) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-purchases">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total (GHS)</th><th>Supplier</th><th>Date</th><th>Staff</th><th>Receipt</th></tr>
+      </thead>
+      <tbody>
+      {% for p in items %}
+      <tr>
+        <td>{{p.ref_number}}</td>
+        <td>{{p.item_name}}</td>
+        <td>{{p.category or '—'}}</td>
+        <td>{{p.quantity}}</td>
+        <td>{{'{:,.2f}'.format(p.unit_price)}}</td>
+        <td class="fw-600">{{'{:,.2f}'.format(p.total_price)}}</td>
+        <td>{{p.supplier or '—'}}</td>
+        <td>{{p.purchase_date}}</td>
+        <td>{{p.staff_responsible or '—'}}</td>
+        <td>{% if p.receipt_path %}<button class="btn btn-sm btn-outline-primary py-0" onclick="previewFile('/uploads/'+{{p.receipt_path|tojson}},{{p.receipt_path.split('/')|last|tojson}})"><i class="bi bi-eye me-1"></i>Preview</button>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

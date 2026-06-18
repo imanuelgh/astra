@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}IGF Expenditure{% endblock %}
+{% block page_title %}IGF Expenditure{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search payee or purpose…" value="{{ search }}">
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('igf_expenditure') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('igf') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-bank2 me-1"></i>View Income</a>
+    <a href="{{ url_for('igf_expenditure_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Record Expenditure</a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#ef4444">
+      <div class="icon" style="background:#ef44441a;color:#ef4444"><i class="bi bi-arrow-up-right-circle-fill"></i></div>
+      <div><div class="label">Total IGF Expenditure</div><div class="value">GHS {{ '{:,.2f}'.format(total) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">IGF Expenditure Entries ({{items|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-igfx">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Payee</th><th>Purpose</th><th>Amount (GHS)</th><th>Date</th><th>Mode</th><th>Status</th><th>Doc</th></tr>
+      </thead>
+      <tbody>
+      {% for e in items %}
+      <tr>
+        <td>{{e.ref_number}}</td>
+        <td>{{e.payee}}</td>
+        <td>{{(e.purpose or '—')[:60]}}{% if e.purpose and e.purpose|length>60 %}…{% endif %}</td>
+        <td class="fw-600 text-danger">{{'{:,.2f}'.format(e.amount)}}</td>
+        <td>{{e.payment_date}}</td>
+        <td>{{e.payment_mode|title}}</td>
+        <td><span class="badge-status status-{{e.status}}">{{e.status|title}}</span></td>
+        <td>
+          {% if e.voucher_path %}
+          <button class="btn btn-sm btn-outline-primary py-0" onclick="previewFile('/uploads/'+{{e.voucher_path|tojson}},{{e.voucher_path.split('/')|last|tojson}})"><i class="bi bi-eye"></i></button>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

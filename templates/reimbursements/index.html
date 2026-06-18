@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Reimbursements{% endblock %}
+{% block page_title %}Staff Reimbursements{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <select name="status" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Status</option>
+      {% for s in ['pending','approved','paid','rejected'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('reimbursements') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <a href="{{ url_for('reimbursements_create') }}" class="btn btn-sm btn-ug"><i class="bi bi-plus-lg me-1"></i>Submit Request</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card" style="border-left-color:#ec4899">
+      <div class="icon" style="background:#ec48991a;color:#ec4899"><i class="bi bi-receipt"></i></div>
+      <div><div class="label">Pending Amount</div><div class="value">GHS {{ '{:,.2f}'.format(total_pending) }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-reimb">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>Staff</th><th>Dept</th><th>Item</th><th>Amount (GHS)</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for r in items %}
+      <tr>
+        <td>{{r.ref_number}}</td>
+        <td>{{r.staff_name}}</td>
+        <td>{{r.department or '—'}}</td>
+        <td>{{r.item_description[:50]}}{% if r.item_description|length>50 %}…{% endif %}</td>
+        <td class="fw-600">{{'{:,.2f}'.format(r.amount)}}</td>
+        <td><span class="badge-status status-{{r.status}}">{{r.status|title}}</span></td>
+        <td>{{r.purchase_date}}</td>
+        <td>
+          {% if r.status == 'pending' and current_user.has_role('finance') %}
+          <form method="POST" action="{{ url_for('reimbursements_approve', rid=r.id) }}" class="d-inline">
+            <input type="hidden" name="action" value="status">
+            <input type="hidden" name="status" value="approved">
+            <button class="btn btn-xs btn-sm btn-success py-0">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('reimbursements_approve', rid=r.id) }}" class="d-inline">
+            <input type="hidden" name="action" value="status">
+            <input type="hidden" name="status" value="rejected">
+            <button class="btn btn-xs btn-sm btn-danger py-0">Reject</button>
+          </form>
+          {% elif r.status == 'approved' and current_user.has_role('finance') %}
+            {% if not r.cheque_received %}
+            <button class="btn btn-xs btn-sm btn-warning py-0" data-bs-toggle="modal" data-bs-target="#chqRecModal{{r.id}}">Cheque Received</button>
+            <div class="modal fade" id="chqRecModal{{r.id}}" tabindex="-1">
+              <div class="modal-dialog modal-sm"><div class="modal-content">
+                <div class="modal-header"><h6 class="modal-title">Cheque Received</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <form method="POST" action="{{ url_for('reimbursements_approve', rid=r.id) }}">
+                  <input type="hidden" name="action" value="cheque_received">
+                  <div class="modal-body">
+                    <label class="form-label small">Cheque Number</label>
+                    <input type="text" name="cheque_number" class="form-control form-control-sm" placeholder="Cheque #">
+                  </div>
+                  <div class="modal-footer"><button class="btn btn-sm btn-warning">Confirm</button></div>
+                </form>
+              </div></div>
+            </div>
+            {% elif not r.cheque_given_at %}
+            <span class="badge bg-warning text-dark">Cheque #{{r.cheque_number or '—'}}</span>
+            <form method="POST" action="{{ url_for('reimbursements_approve', rid=r.id) }}" class="d-inline">
+              <input type="hidden" name="action" value="cheque_given">
+              <button class="btn btn-xs btn-sm btn-primary py-0">Given to Staff</button>
+            </form>
+            {% else %}
+            <span class="badge bg-success">Paid &amp; Given</span>
+            {% endif %}
+          {% elif r.status == 'paid' %}
+            <span class="badge bg-success">Complete</span>
+          {% else %}—{% endif %}
+          {% if r.receipt_path %}<button class="btn btn-sm btn-outline-primary py-0 ms-1" onclick="previewFile('/uploads/'+{{r.receipt_path|tojson}},{{r.receipt_path.split('/')|last|tojson}})"><i class="bi bi-eye"></i></button>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

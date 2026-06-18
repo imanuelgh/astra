@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ASTRA{% endblock %} — ITD Administration</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ug-blue:#003580;--ug-gold:#ffb81c;
+  --sb:#1a3a6e;--sbw:268px;
+  --acc:#4f8ef7;--acc2:#7c3aed;
+  --sur:#ffffff;--sur2:#f0f4ff;
+  --bdr:#e2e8f5;--txt:#1a2236;--mut:#6b7a99;
+  --r:14px;--sh:0 4px 24px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--sur2);color:var(--txt);overflow-x:hidden}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 110% -10%,rgba(79,142,247,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at -10% 80%,rgba(124,58,237,.06) 0%,transparent 60%);
+}
+
+/* ═══ SIDEBAR ═══ */
+#sidebar{
+  position:fixed;top:0;left:0;height:100vh;width:var(--sbw);
+  background:linear-gradient(160deg,#1e4fa0 0%,#1a3a6e 40%,#152f5a 100%);
+  z-index:1050;display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:4px 0 24px rgba(0,0,0,.15);
+}
+#sidebar::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 120% 35% at 50% -2%,rgba(100,170,255,.35) 0%,transparent 55%),
+    radial-gradient(ellipse 70% 60% at 100% 100%,rgba(124,58,237,.2) 0%,transparent 55%);
+}
+#sidebar::-webkit-scrollbar{width:3px}
+#sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+.sb-brand{
+  position:relative;padding:22px 20px 18px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.12);flex-shrink:0;
+}
+.sb-logo{
+  width:44px;height:44px;flex-shrink:0;border-radius:13px;
+  background:linear-gradient(135deg,var(--ug-gold),#f97316);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#fff;font-size:1.15rem;
+  box-shadow:0 4px 18px rgba(255,184,28,.5),0 0 0 3px rgba(255,184,28,.2);
+  animation:logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 4px 18px rgba(255,184,28,.5),0 0 0 3px rgba(255,184,28,.2)}
+  50%{box-shadow:0 6px 28px rgba(255,184,28,.75),0 0 0 7px rgba(255,184,28,.1)}
+}
+.sb-brand-text strong{display:block;color:#fff;font-size:1rem;font-weight:800;letter-spacing:.01em}
+.sb-brand-text span{font-size:.66rem;color:rgba(255,255,255,.55);letter-spacing:.06em;text-transform:uppercase}
+
+.sb-nav{padding:10px 0;flex:1;position:relative}
+.sb-sec{padding:14px 18px 4px;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.38)}
+
+.sb-link{
+  position:relative;display:flex;align-items:center;gap:10px;
+  padding:10px 16px;color:rgba(255,255,255,.7);font-size:.83rem;font-weight:500;
+  border-radius:10px;margin:1px 10px;text-decoration:none;
+  transition:color .2s,transform .2s,background .2s;overflow:hidden;
+}
+.sb-link::before{
+  content:'';position:absolute;inset:0;border-radius:10px;
+  background:rgba(255,255,255,.1);
+  opacity:0;transition:opacity .2s;
+}
+.sb-link:hover{color:#fff;transform:translateX(3px)}
+.sb-link:hover::before{opacity:1}
+.sb-link.active{
+  color:#fff;font-weight:600;
+  background:rgba(255,255,255,.18);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+}
+.sb-link.active::after{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:58%;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,var(--ug-gold),#f97316);
+}
+.sb-link i{font-size:1rem;width:20px;text-align:center;flex-shrink:0;transition:transform .2s}
+.sb-link:hover i,.sb-link.active i{transform:scale(1.15)}
+.sb-badge{
+  margin-left:auto;padding:2px 8px;border-radius:20px;font-size:.62rem;font-weight:700;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+.sb-footer{
+  padding:14px;border-top:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.12);flex-shrink:0;position:relative;
+}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sb-avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#60a5fa,var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.8rem;font-weight:700;
+  box-shadow:0 2px 10px rgba(0,0,0,.2);
+}
+.sb-uname{font-size:.81rem;color:#fff;font-weight:600;line-height:1.3}
+.sb-urole{font-size:.65rem;color:rgba(255,255,255,.45);margin-top:1px}
+.sb-flinks{display:flex;gap:4px}
+.sb-flinks a{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:7px 6px;border-radius:8px;font-size:.74rem;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  background:rgba(255,255,255,.08);transition:all .18s;
+}
+.sb-flinks a:hover{background:rgba(255,255,255,.18);color:#fff}
+
+/* ═══ MAIN ═══ */
+#main{margin-left:var(--sbw);min-height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* ── Topbar ── */
+#topbar{
+  background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(226,232,245,.9);
+  padding:0 28px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 20px rgba(0,0,0,.06);
+  animation:slideDown .4s cubic-bezier(.4,0,.2,1);
+}
+#topbar::after{
+  content:'';position:absolute;bottom:-1px;left:0;width:100%;height:2px;
+  background:linear-gradient(90deg,#1a3a6e,var(--acc),var(--ug-gold));
+  animation:lineGrow .7s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes lineGrow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+.tb-title{
+  font-size:1.05rem;font-weight:800;
+  background:linear-gradient(135deg,#1a3a6e,var(--acc));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-btn{
+  width:36px;height:36px;border:none;border-radius:10px;
+  background:var(--sur2);display:flex;align-items:center;justify-content:center;
+  color:var(--mut);cursor:pointer;transition:all .18s;position:relative;
+}
+.tb-btn:hover{background:var(--bdr);color:var(--txt);transform:scale(1.06)}
+.ndot{
+  position:absolute;top:6px;right:6px;width:7px;height:7px;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);border-radius:50%;
+  border:1.5px solid var(--sur2);
+  animation:ndotPulse 2s ease-in-out infinite;
+}
+@keyframes ndotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.tb-user{
+  display:flex;align-items:center;gap:8px;padding:5px 12px;
+  background:var(--sur2);border-radius:10px;
+  border:1px solid var(--bdr);transition:all .18s;cursor:default;
+}
+.tb-user:hover{background:var(--bdr);transform:translateY(-1px)}
+.tb-av{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.7rem;font-weight:700;
+}
+.tb-uname{font-size:.8rem;font-weight:600;color:var(--txt)}
+.bsup{padding:2px 8px;border-radius:6px;font-size:.59rem;font-weight:700;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}
+.bdpt{padding:2px 8px;border-radius:6px;font-size:.59rem;font-weight:700;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+
+/* ═══ CONTENT ═══ */
+#content{flex:1;padding:28px;animation:fadeUp .45s cubic-bezier(.4,0,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ── Alerts ── */
+.alert{border:none!important;border-radius:12px!important;font-size:.84rem;animation:alertIn .3s ease}
+@keyframes alertIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.alert-success{background:linear-gradient(135deg,#d1fae5,#a7f3d0)!important;color:#065f46!important}
+.alert-danger{background:linear-gradient(135deg,#fee2e2,#fecaca)!important;color:#991b1b!important}
+.alert-info{background:linear-gradient(135deg,#dbeafe,#bfdbfe)!important;color:#1e40af!important}
+.alert-warning{background:linear-gradient(135deg,#fef9c3,#fde68a)!important;color:#854d0e!important}
+
+/* ── Stat cards ── */
+.stat-card{
+  background:var(--sur);border-radius:var(--r);padding:22px;
+  box-shadow:var(--sh);border:1px solid var(--bdr);
+  display:flex;align-items:center;gap:18px;
+  transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;cursor:default;
+}
+.stat-card::after{content:'';position:absolute;inset:0;border-radius:var(--r);background:linear-gradient(135deg,rgba(79,142,247,.05),rgba(124,58,237,.03));opacity:0;transition:opacity .3s}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 14px 44px rgba(0,0,0,.1)}
+.stat-card:hover::after{opacity:1}
+.stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex-shrink:0}
+.stat-lbl{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.stat-val{font-size:1.85rem;font-weight:800;line-height:1;margin-top:4px;background:linear-gradient(135deg,#1a3a6e,var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── Cards ── */
+.card{border:1px solid var(--bdr)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important;background:var(--sur)!important;transition:box-shadow .25s}
+.card:hover{box-shadow:0 8px 36px rgba(0,0,0,.1)!important}
+.card-header{background:var(--sur)!important;border-bottom:1px solid var(--bdr)!important;border-radius:0!important;padding:16px 22px!important;font-weight:700;font-size:.88rem;color:var(--txt)}
+
+/* ── Tables ── */
+.table{font-size:.82rem}
+.table-hover tbody tr{transition:background .15s}
+.table-hover tbody tr:hover{background:rgba(26,58,110,.04)!important}
+thead th{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);border-bottom:2px solid var(--bdr)!important;white-space:nowrap}
+tbody tr{animation:rowIn .32s ease both}
+tbody tr:nth-child(1){animation-delay:.02s}tbody tr:nth-child(2){animation-delay:.04s}
+tbody tr:nth-child(3){animation-delay:.06s}tbody tr:nth-child(4){animation-delay:.08s}
+tbody tr:nth-child(5){animation-delay:.10s}tbody tr:nth-child(6){animation-delay:.12s}
+tbody tr:nth-child(7){animation-delay:.14s}tbody tr:nth-child(8){animation-delay:.16s}
+tbody tr:nth-child(9){animation-delay:.18s}tbody tr:nth-child(10){animation-delay:.20s}
+@keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+/* ── Status badges ── */
+.badge-status{padding:4px 11px;border-radius:20px;font-size:.68rem;font-weight:600;letter-spacing:.02em}
+.status-received,.status-pending{background:#fef3c7;color:#92400e}
+.status-assigned{background:#dbeafe;color:#1d4ed8}
+.status-in_review{background:#ede9fe;color:#5b21b6}
+.status-completed,.status-delivered,.status-approved,.status-paid,.status-issued,.status-retired{background:#d1fae5;color:#065f46}
+.status-archived,.status-draft,.status-closed{background:#f1f5f9;color:#475569}
+.status-returned,.status-rejected{background:#fee2e2;color:#991b1b}
+.status-active{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46}
+.status-outgoing{background:#e0f2fe;color:#075985}
+.status-incoming{background:#fce7f3;color:#9d174d}
+.pri-urgent{color:#ef4444;font-weight:700}.pri-high{color:#f97316;font-weight:600}.pri-normal{color:#3b82f6}.pri-low{color:#94a3b8}
+
+/* ── Forms ── */
+.form-card{background:var(--sur);border-radius:var(--r);box-shadow:var(--sh);padding:30px 32px;border:1px solid var(--bdr)}
+.form-label{font-weight:600;font-size:.8rem;color:var(--txt);margin-bottom:6px}
+.form-control,.form-select{border-radius:10px;border:1.5px solid var(--bdr);font-size:.84rem;background:var(--sur);color:var(--txt);padding:9px 13px;transition:all .2s}
+.form-control:focus,.form-select:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(79,142,247,.12);background:var(--sur)}
+.form-control::placeholder{color:var(--mut);opacity:.65}
+
+/* ── Buttons ── */
+.btn{border-radius:10px;font-size:.83rem;font-weight:600;transition:all .2s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.15);opacity:0;transition:opacity .15s;border-radius:inherit}
+.btn:active::after{opacity:1}
+.btn-ug{background:linear-gradient(135deg,#1a3a6e,#2563eb);color:#fff;border:none;box-shadow:0 4px 16px rgba(26,58,110,.3)}
+.btn-ug:hover{background:linear-gradient(135deg,#2563eb,#1a3a6e);color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,58,110,.4)}
+.btn-ug:active{transform:none}
+.btn-danger:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(239,68,68,.3)!important}
+.btn-warning:hover{transform:translateY(-1px)}.btn-success:hover{transform:translateY(-1px)}
+.btn-xs{padding:3px 9px;font-size:.73rem;border-radius:7px}.btn-sm{padding:6px 14px;font-size:.8rem}
+
+/* ── Modals ── */
+.modal-content{border:none!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(0,0,0,.15)!important}
+.modal-header{border-bottom:1px solid var(--bdr)!important;padding:18px 22px!important}
+.modal-title{font-size:.94rem;font-weight:700}
+.modal-footer{border-top:1px solid var(--bdr)!important}
+.modal.fade .modal-dialog{transition:transform .25s cubic-bezier(.4,0,.2,1),opacity .25s}
+.modal.fade:not(.show) .modal-dialog{transform:scale(.94) translateY(-16px);opacity:0}
+
+/* ── Dropdowns ── */
+.dropdown-menu{border:1px solid var(--bdr)!important;border-radius:12px!important;box-shadow:0 8px 36px rgba(0,0,0,.12)!important;padding:6px!important;font-size:.83rem}
+.dropdown-item{border-radius:8px!important;padding:7px 12px!important;transition:all .15s}
+.dropdown-item:hover{background:var(--sur2)!important}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(107,122,153,.22);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:rgba(107,122,153,.42)}
+
+/* ── Responsive ── */
+@media(max-width:768px){ #sidebar{transform:translateX(-100%)}#sidebar.show{transform:translateX(0)}#main{margin-left:0}#content{padding:16px}.tb-uname{display:none}}
+.nav-section{padding:10px 14px 4px;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#5a7a9a}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<nav id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">UG</div>
+    <div class="sb-brand-text"><strong>ASTRA</strong><span>ITD Administration</span></div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="sb-link {% if request.endpoint=='dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+    <div class="sb-sec">Documents</div>
+    <a href="{{ url_for('letters') }}" class="sb-link {% if 'letter' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-envelope-open-fill"></i>Letters{% if counts.letters_pending %}<span class="sb-badge">{{counts.letters_pending}}</span>{% endif %}</a>
+    <a href="{{ url_for('memos') }}" class="sb-link {% if 'memo' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-file-text-fill"></i>Memos</a>
+    <a href="{{ url_for('requisitions') }}" class="sb-link {% if 'requisition' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-file-earmark-ruled-fill"></i>Requisitions{% if counts.requisitions_pending %}<span class="sb-badge">{{counts.requisitions_pending}}</span>{% endif %}</a>
+    <a href="{{ url_for('dispatch') }}" class="sb-link {% if 'dispatch' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-send-fill"></i>Dispatch{% if counts.dispatch_pending %}<span class="sb-badge">{{counts.dispatch_pending}}</span>{% endif %}</a>
+    <div class="sb-sec">Finance</div>
+    <a href="{{ url_for('momo') }}" class="sb-link {% if 'momo' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-phone-fill"></i>Mobile Money</a>
+    <a href="{{ url_for('finance') }}" class="sb-link {% if 'finance' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-bar-chart-fill"></i>CAPEX / OPEX{% if counts.expense_pending %}<span class="sb-badge">{{counts.expense_pending}}</span>{% endif %}</a>
+    <a href="{{ url_for('purchases') }}" class="sb-link {% if 'purchase' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-cart3"></i>Purchases</a>
+    <a href="{{ url_for('imprest') }}" class="sb-link {% if 'imprest' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-cash-stack"></i>Imprest</a>
+    <a href="{{ url_for('petty_cash') }}" class="sb-link {% if 'petty_cash' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-wallet2"></i>Petty Cash{% if counts.pettycash_pending %}<span class="sb-badge">{{counts.pettycash_pending}}</span>{% endif %}</a>
+    <a href="{{ url_for('reimbursements') }}" class="sb-link {% if 'reimburse' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-receipt-cutoff"></i>Reimbursements{% if counts.reimb_pending %}<span class="sb-badge">{{counts.reimb_pending}}</span>{% endif %}</a>
+    <a href="{{ url_for('igf') }}" class="sb-link {% if request.endpoint in ('igf','igf_create') %}active{% endif %}"><i class="bi bi-bank2"></i>IGF Income</a>
+    <a href="{{ url_for('igf_expenditure') }}" class="sb-link {% if 'igf_expenditure' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-arrow-up-right-circle-fill"></i>IGF Expenditure</a>
+    <div class="sb-sec">Analytics</div>
+    <a href="{{ url_for('reports') }}" class="sb-link {% if request.endpoint=='reports' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i>Reports</a>
+    <a href="{{ url_for('share_manage') }}" class="sb-link {% if 'share' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-share-fill"></i>Shared Links</a>
+    {% if current_user.is_superadmin %}
+    <div class="sb-sec">University Admin</div>
+    <a href="{{ url_for('depts') }}" class="sb-link {% if 'dept' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-buildings-fill"></i>Departments</a>
+    {% endif %}
+    {% if current_user.is_superadmin or current_user.role == 'admin' %}
+    <a href="{{ url_for('backup') }}" class="sb-link {% if 'backup' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-database-fill-gear"></i>Backup &amp; Restore</a>
+    {% endif %}
+    {% if current_user.role == 'admin' %}
+    <div class="sb-sec">Administration</div>
+    <a href="{{ url_for('admin_users') }}" class="sb-link {% if 'admin_user' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-people-fill"></i>Users</a>
+    <a href="{{ url_for('admin_activity') }}" class="sb-link {% if 'admin_activity' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-shield-fill-check"></i>Audit Log</a>
+    {% endif %}
+  </div>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">{{ current_user.full_name[:2]|upper }}</div>
+      <div>
+        <div class="sb-uname">{{ current_user.full_name }}{% if current_user.is_superadmin %}<span class="bsup ms-1">SUPER</span>{% elif current_user.dept %}<span class="bdpt ms-1">{{ current_user.dept.code }}</span>{% endif %}</div>
+        <div class="sb-urole">{{ current_user.role_label }}</div>
+      </div>
+    </div>
+    <div class="sb-flinks">
+      <a href="{{ url_for('profile') }}"><i class="bi bi-gear-fill"></i>Profile</a>
+      <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i>Sign Out</a>
+    </div>
+  </div>
+</nav>
+
+<div id="main">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-2">
+      <button class="tb-btn d-md-none me-1" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="bi bi-list fs-5"></i></button>
+      <span class="tb-title">{% block page_title %}{% endblock %}</span>
+    </div>
+    <div class="tb-right">
+      {% if counts.letters_pending or counts.dispatch_pending %}
+      <button class="tb-btn"><i class="bi bi-bell-fill" style="color:var(--mut)"></i><span class="ndot"></span></button>
+      {% endif %}
+      <div class="tb-user">
+        <div class="tb-av">{{ current_user.full_name[:2]|upper }}</div>
+        <span class="tb-uname">{{ current_user.full_name.split()[0] }}</span>
+        {% if current_user.is_superadmin %}<span class="bsup">SUPER</span>{% elif current_user.dept %}<span class="bdpt">{{ current_user.dept.code }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div id="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show mb-3" role="alert">
+        <i class="bi bi-{% if cat=='success' %}check-circle-fill{% elif cat=='danger' %}exclamation-triangle-fill{% elif cat=='warning' %}exclamation-circle-fill{% else %}info-circle-fill{% endif %} me-2"></i>{{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+$(document).ready(function(){
+  $('.dt-table').each(function(){$(this).DataTable({destroy:true,pageLength:25,order:[],columnDefs:[{orderable:false,searchable:false,targets:-1}],language:{emptyTable:'No records found.'}});});
+  $(document).on('click','.btn',function(e){
+    var $b=$(this),o=$b.offset(),x=e.pageX-o.left,y=e.pageY-o.top,
+    $r=$('<span>').css({position:'absolute',borderRadius:'50%',background:'rgba(255,255,255,.3)',width:'6px',height:'6px',pointerEvents:'none',transform:'translate(-50%,-50%)',animation:'rpl .5s ease forwards',left:x,top:y});
+    if($b.css('position')==='static')$b.css('position','relative');
+    $b.append($r);setTimeout(()=>$r.remove(),500);
+  });
+});
+var _s=document.createElement('style');_s.textContent='@keyframes rpl{to{width:200px;height:200px;opacity:0}}';document.head.appendChild(_s);
+var _fp='',_mod='',_rid='';
+function openShareModal(fp,mod,rid){_fp=fp;_mod=mod||'';_rid=rid||'';document.getElementById('shareFileDisplay').textContent=fp.split('/').pop();document.getElementById('shareOptions').classList.remove('d-none');document.getElementById('shareLinkResult').classList.add('d-none');document.getElementById('shareNote').value='';document.getElementById('copyMsg').classList.add('d-none');new bootstrap.Modal(document.getElementById('shareModal')).show();}
+document.querySelectorAll('.share-perm-card').forEach(c=>{c.addEventListener('click',function(){document.querySelectorAll('.share-perm-card').forEach(x=>{x.style.background='';x.style.borderColor='';});this.style.background='#eef2ff';this.style.borderColor='var(--acc)';document.querySelector('input[name="sharePerm"][value="'+this.dataset.val+'"]').checked=true;});});
+function generateShareLink(){var perm=document.querySelector('input[name="sharePerm"]:checked').value,expiry=document.getElementById('shareExpiry').value,maxUses=document.getElementById('shareMaxUses').value,note=document.getElementById('shareNote').value,btn=document.getElementById('shareGenBtn');btn.disabled=true;btn.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span>Generating...';var fd=new FormData();fd.append('file_path',_fp);fd.append('permission',perm);fd.append('expiry',expiry);fd.append('max_uses',maxUses);fd.append('note',note);fd.append('module',_mod);fd.append('record_id',_rid);fetch('/share/create',{method:'POST',body:fd}).then(r=>r.json()).then(data=>{btn.disabled=false;btn.innerHTML='<i class="bi bi-link-45deg me-1"></i>Generate Share Link';if(data.error){alert('Error: '+data.error);return;}document.getElementById('shareLinkInput').value=data.url;document.getElementById('shareOptions').classList.add('d-none');document.getElementById('shareLinkResult').classList.remove('d-none');}).catch(()=>{btn.disabled=false;btn.innerHTML='<i class="bi bi-link-45deg me-1"></i>Generate Share Link';alert('Failed.');});}
+function copyShareLink(){var i=document.getElementById('shareLinkInput');navigator.clipboard.writeText(i.value).then(()=>{document.getElementById('copyMsg').classList.remove('d-none');setTimeout(()=>document.getElementById('copyMsg').classList.add('d-none'),2500);}).catch(()=>{i.select();document.execCommand('copy');document.getElementById('copyMsg').classList.remove('d-none');setTimeout(()=>document.getElementById('copyMsg').classList.add('d-none'),2500);});}
+function sendShareEmail(){var e=document.getElementById('shareEmailInput').value.trim(),u=document.getElementById('shareLinkInput').value,fn=_fp.split('/').pop();if(!e){alert('Enter an email.');return;}window.open('mailto:'+e+'?subject='+encodeURIComponent('Shared: '+fn)+'&body='+encodeURIComponent('Hello,\n\nDocument shared from ASTRA.\n\nFile: '+fn+'\nLink: '+u+'\n\nUniversity of Ghana — ITD'));}
+function previewFile(url,fn){document.getElementById('previewFileName').textContent=fn||url.split('/').pop();document.getElementById('previewDownload').href=url;var ext=url.split('.').pop().toLowerCase(),c=document.getElementById('previewContainer');c.innerHTML='';if(['pdf'].includes(ext)){c.innerHTML='<iframe src="'+url+'" style="width:100%;height:100%;border:none"></iframe>';}else if(['png','jpg','jpeg','gif','webp'].includes(ext)){c.innerHTML='<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f0f4ff"><img src="'+url+'" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px"></div>';}else if(['doc','docx','xls','xlsx','ppt','pptx'].includes(ext)){c.innerHTML='<iframe src="https://docs.google.com/viewer?url='+encodeURIComponent(location.origin+url)+'&embedded=true" style="width:100%;height:100%;border:none"></iframe>';}else{c.innerHTML='<div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted"><i class="bi bi-file-earmark" style="font-size:4rem"></i><p class="mt-3">Preview not available</p><a href="'+url+'" class="btn btn-ug mt-2"><i class="bi bi-download me-1"></i>Download</a></div>';}new bootstrap.Modal(document.getElementById('previewModal')).show();document.getElementById('previewModal').addEventListener('hidden.bs.modal',()=>{document.getElementById('previewContainer').innerHTML='';},{once:true});}
+</script>
+{% block extra_js %}{% endblock %}
+
+<div class="modal fade" id="shareModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:480px"><div class="modal-content">
+    <div class="modal-header"><h6 class="modal-title"><i class="bi bi-share-fill me-2 text-primary"></i>Share Document</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div id="shareOptions">
+        <div class="mb-3"><label class="form-label">File</label><div class="form-control bg-light text-muted small" id="shareFileDisplay" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div>
+        <div class="mb-3"><label class="form-label">Permission</label>
+          <div class="d-flex gap-2">
+            <label class="flex-fill"><input type="radio" name="sharePerm" value="view" checked class="d-none"><div class="border rounded p-2 text-center share-perm-card" data-val="view" style="cursor:pointer;border-color:var(--acc)!important;background:#eef2ff"><i class="bi bi-eye-fill text-primary d-block fs-4 mb-1"></i><div class="fw-bold small">View Only</div><div class="text-muted" style="font-size:.7rem">Preview, no download</div></div></label>
+            <label class="flex-fill"><input type="radio" name="sharePerm" value="download" class="d-none"><div class="border rounded p-2 text-center share-perm-card" data-val="download" style="cursor:pointer"><i class="bi bi-download text-success d-block fs-4 mb-1"></i><div class="fw-bold small">Can Download</div><div class="text-muted" style="font-size:.7rem">Preview and download</div></div></label>
+          </div></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label">Expires</label><select id="shareExpiry" class="form-select form-select-sm"><option value="1">1 hour</option><option value="24">24 hours</option><option value="168" selected>7 days</option><option value="720">30 days</option><option value="0">Never</option></select></div>
+          <div class="col-6"><label class="form-label">Max Uses (0=∞)</label><input type="number" id="shareMaxUses" class="form-control form-control-sm" value="0" min="0"></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Note (optional)</label><input type="text" id="shareNote" class="form-control form-control-sm" placeholder="e.g. For Finance review"></div>
+        <button class="btn btn-ug w-100" id="shareGenBtn" onclick="generateShareLink()"><i class="bi bi-link-45deg me-1"></i>Generate Share Link</button>
+      </div>
+      <div id="shareLinkResult" class="d-none">
+        <div class="alert alert-success py-2 small mb-3"><i class="bi bi-check-circle-fill me-1"></i>Link generated!</div>
+        <div class="mb-3"><label class="form-label">Share Link</label><div class="input-group"><input type="text" id="shareLinkInput" class="form-control form-control-sm" readonly><button class="btn btn-outline-secondary btn-sm" onclick="copyShareLink()"><i class="bi bi-clipboard"></i></button></div><div id="copyMsg" class="text-success small mt-1 d-none"><i class="bi bi-check me-1"></i>Copied!</div></div>
+        <div class="mb-3"><label class="form-label">Share via Email</label><div class="input-group"><input type="email" id="shareEmailInput" class="form-control form-control-sm" placeholder="recipient@ug.edu.gh"><button class="btn btn-outline-primary btn-sm" onclick="sendShareEmail()"><i class="bi bi-envelope me-1"></i>Send</button></div></div>
+        <div class="d-flex gap-2"><button class="btn btn-sm btn-light flex-fill" onclick="document.getElementById('shareOptions').classList.remove('d-none');document.getElementById('shareLinkResult').classList.add('d-none')"><i class="bi bi-arrow-left me-1"></i>New Link</button><a href="/share/manage" class="btn btn-sm btn-outline-secondary flex-fill"><i class="bi bi-list-ul me-1"></i>Manage</a></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+<div class="modal fade" id="previewModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content" style="height:90vh">
+    <div class="modal-header py-2"><h6 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i><span id="previewFileName"></span></h6>
+      <div class="ms-auto d-flex gap-2 align-items-center"><a id="previewDownload" href="#" target="_blank" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Download</a><button type="button" class="btn-close ms-2" data-bs-dismiss="modal"></button></div>
+    </div>
+    <div class="modal-body p-0" style="height:calc(100% - 52px);overflow:hidden"><div id="previewContainer" style="width:100%;height:100%"></div></div>
+  </div></div>
+</div>
+</body>
+</html>

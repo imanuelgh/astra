@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Backup & Restore{% endblock %}
+{% block page_title %}Backup &amp; Restore{% endblock %}
+{% block content %}
+{% if current_user.is_superadmin %}
+<div class="alert alert-primary d-flex align-items-start gap-2 small mb-3">
+  <i class="bi bi-shield-check fs-5 mt-1"></i>
+  <div><strong>Super Admin Full Backup</strong> — creates a complete PostgreSQL database dump
+  plus all uploaded documents. Restore replaces the entire database.</div>
+</div>
+{% else %}
+<div class="alert alert-info d-flex align-items-start gap-2 small mb-3">
+  <i class="bi bi-info-circle fs-5 mt-1"></i>
+  <div><strong>Department Backup</strong> — exports all records for
+  <strong>{{ current_user.dept.name if current_user.dept else 'your department' }}</strong>
+  as JSON + uploaded files. Restore replaces only your department's data.</div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-archive me-2"></i>Create Backup</div>
+      <div class="card-body d-flex flex-column">
+        <p class="text-muted small flex-fill">
+          {% if current_user.is_superadmin %}Full pg_dump + all uploads → <code>astra_full_YYYYMMDD_HHMMSS.tar.gz</code>
+          {% else %}Department records JSON + uploads → <code>astra_dept_{{ current_user.dept.code if current_user.dept else '' }}_YYYYMMDD.tar.gz</code>{% endif %}
+        </p>
+        <form method="POST" action="{{ url_for('backup_create') }}">
+          <button type="submit" class="btn btn-ug w-100"
+            onclick="this.disabled=true;this.innerHTML='<span class=\'spinner-border spinner-border-sm me-1\'></span>Creating backup...';this.form.submit()">
+            <i class="bi bi-cloud-arrow-up me-1"></i>Create Backup Now
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100 border-warning">
+      <div class="card-header bg-warning-subtle"><i class="bi bi-arrow-counterclockwise me-2"></i>Restore from Backup</div>
+      <div class="card-body d-flex flex-column">
+        <p class="text-muted small flex-fill">
+          Upload a <code>.tar.gz</code> backup file to restore.
+          {% if current_user.is_superadmin %}<strong class="text-danger">Full restore overwrites ALL data and logs you out.</strong>
+          {% else %}Only your department's records will be replaced.{% endif %}
+        </p>
+        <form method="POST" action="{{ url_for('backup_restore') }}" enctype="multipart/form-data">
+          <div class="input-group">
+            <input type="file" name="backup_file" class="form-control form-control-sm" accept=".tar.gz" required>
+            <button type="submit" class="btn btn-warning btn-sm"
+              onclick="return confirm('This will overwrite {% if current_user.is_superadmin %}ALL DATABASE DATA{% else %}your department data{% endif %}. Proceed?')">
+              <i class="bi bi-upload me-1"></i>Restore
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-folder me-1"></i>Saved Backups ({{ files|length }})</div>
+  <div class="card-body p-0">
+    {% if files %}
+    <table class="table table-hover small mb-0 dt-table" id="tbl-backups">
+      <thead class="table-light">
+        <tr><th>Filename</th><th>Type</th><th>Size</th><th>Created</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for f in files %}
+      <tr>
+        <td class="font-monospace small">{{ f.name }}</td>
+        <td>
+          {% if 'full' in f.name %}<span class="badge bg-danger">Full DB</span>
+          {% elif 'dept_' in f.name %}<span class="badge bg-info">Department</span>
+          {% else %}<span class="badge bg-secondary">Unknown</span>{% endif %}
+        </td>
+        <td class="text-muted">{{ "%.2f"|format(f.size/1024/1024) }} MB</td>
+        <td class="text-muted">{{ f.mtime }}</td>
+        <td>
+          <a href="{{ url_for('backup_download', filename=f.name) }}"
+             class="btn btn-sm btn-outline-primary py-0">
+            <i class="bi bi-download me-1"></i>Download
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-inbox d-block fs-1 mb-2"></i>No backups yet. Create your first backup above.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

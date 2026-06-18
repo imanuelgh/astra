@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Shared Links{% endblock %}
+{% block page_title %}Shared Document Links{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for("share_manage") }}" class="btn btn-sm btn-light"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</a>
+</div>
+<div class="card">
+  <div class="card-header">Active Share Links ({{ links|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-share">
+      <thead class="table-light">
+        <tr><th>File</th><th>Permission</th><th>Created By</th><th>Uses</th><th>Expires</th><th>Status</th><th>Link</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for l in links %}
+      <tr>
+        <td>{{ l.filename }}</td>
+        <td>
+          <span class="badge {% if l.permission=="download" %}bg-success{% else %}bg-warning text-dark{% endif %}">
+            {{ l.permission|title }}
+          </span>
+        </td>
+        <td>{{ l.creator.full_name if l.creator else "—" }}</td>
+        <td>{{ l.use_count }}{% if l.max_uses %}/{{ l.max_uses }}{% endif %}</td>
+        <td>{{ l.expires_at.strftime("%d %b %Y") if l.expires_at else "Never" }}</td>
+        <td>
+          <span class="badge-status {% if l.is_active %}status-active{% else %}status-archived{% endif %}">
+            {% if l.is_active %}Active{% else %}Revoked{% endif %}
+          </span>
+        </td>
+        <td>
+          {% if l.is_active %}
+          <button class="btn btn-xs btn-sm btn-outline-primary py-0"
+            onclick="copyLink("{{ request.host_url.rstrip("/") }}{{ url_for("share_view", token=l.token) }}")">
+            <i class="bi bi-clipboard"></i> Copy
+          </button>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if l.is_active and (l.created_by == current_user.id or current_user.role == "admin") %}
+          <form method="POST" action="{{ url_for("share_revoke", token=l.token) }}" class="d-inline"
+            onsubmit="return confirm("Revoke this link?")">
+            <button class="btn btn-xs btn-sm btn-danger py-0">Revoke</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function copyLink(url){
+  navigator.clipboard.writeText(url).then(function(){
+    var t=document.createElement("div");
+    t.className="toast-notification";
+    t.textContent="Link copied!";
+    t.style="position:fixed;bottom:24px;right:24px;background:#003580;color:#fff;padding:10px 20px;border-radius:8px;z-index:9999;font-size:.85rem";
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2500);
+  });
+}
+</script>
+{% endblock %}

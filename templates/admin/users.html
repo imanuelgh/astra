@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <button class="btn btn-sm btn-ug" data-bs-toggle="modal" data-bs-target="#createModal">
+    <i class="bi bi-person-plus me-1"></i>Add User</button>
+</div>
+<div class="card">
+  <div class="card-header">System Users ({{users|length}})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-users">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Last Login</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{u.full_name}}</td>
+        <td><code>{{u.username}}</code></td>
+        <td>{{u.email}}</td>
+        <td><span class="badge bg-primary">{{u.role_label}}</span></td>
+        <td>{{u.dept.name if u.dept else '—'}}</td>
+        <td><span class="badge-status {% if u.is_active %}status-active{% else %}status-archived{% endif %}">
+          {% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+        <td>{{u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else '—'}}</td>
+        <td>
+          {% if u.id != current_user.id and (current_user.is_superadmin or not u.is_superadmin) %}
+          <a href="{{ url_for('admin_user_edit', uid=u.id) }}" class="btn btn-xs btn-sm btn-outline-secondary py-0 me-1"><i class="bi bi-pencil"></i></a>
+          <form method="POST" action="{{ url_for('admin_user_toggle', uid=u.id) }}" class="d-inline">
+            <button class="btn btn-sm {% if u.is_active %}btn-warning{% else %}btn-success{% endif %} btn-xs py-0">
+              {% if u.is_active %}Disable{% else %}Enable{% endif %}</button>
+          </form>
+          <button class="btn btn-sm btn-light btn-xs py-0 ms-1" data-bs-toggle="modal" data-bs-target="#resetModal{{u.id}}">Reset PWD</button>
+          {% if current_user.is_superadmin or u.dept_id == current_user.dept_id %}
+          <form method="POST" action="{{ url_for('admin_user_delete', uid=u.id) }}" class="d-inline"
+            onsubmit="return confirm('Delete user {{ u.username }}? This cannot be undone.')">
+            <button class="btn btn-xs btn-sm btn-danger py-0 ms-1" type="submit">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+          {% endif %}
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for u in users %}
+<div class="modal fade" id="resetModal{{u.id}}" tabindex="-1">
+        <div class="modal-dialog modal-sm"><div class="modal-content">
+          <div class="modal-header"><h6 class="modal-title">Reset — {{u.username}}</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <form method="POST" action="{{ url_for('admin_user_reset', uid=u.id) }}">
+            <div class="modal-body">
+              <label class="form-label small">New Password</label>
+              <input type="password" name="new_password" class="form-control form-control-sm" required minlength="8">
+            </div>
+            <div class="modal-footer"><button class="btn btn-sm btn-ug">Reset</button></div>
+          </form>
+        </div></div>
+      </div>
+{% endfor %}
+
+<div class="modal fade" id="createModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Add User</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form method="POST" action="{{ url_for('admin_users_create') }}">
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label small">Full Name *</label>
+            <input type="text" name="full_name" class="form-control form-control-sm" required></div>
+          <div class="col-md-6"><label class="form-label small">Username *</label>
+            <input type="text" name="username" class="form-control form-control-sm" required></div>
+          <div class="col-md-6"><label class="form-label small">Email *</label>
+            <input type="email" name="email" class="form-control form-control-sm" required></div>
+          <div class="col-md-6"><label class="form-label small">Department</label>
+            <select name="dept_id" class="form-select form-select-sm">
+              <option value="">— Select Department —</option>
+              {% for d in depts %}
+              <option value="{{ d.id }}"{% if not current_user.is_superadmin and current_user.dept_id == d.id %} selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+              {% endfor %}
+            </select></div>
+          <div class="col-md-6"><label class="form-label small">Role *</label>
+            <select name="role" class="form-select form-select-sm" required>
+              {% for k,v in ROLES.items() %}
+              <option value="{{k}}">{{v}}</option>
+              {% endfor %}
+            </select></div>
+          <div class="col-md-6"><label class="form-label small">Password *</label>
+            <input type="password" name="password" class="form-control form-control-sm" required minlength="8"></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-ug btn-sm">Create User</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

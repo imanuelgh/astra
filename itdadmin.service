@@ -1,0 +1,26 @@
+[Unit]
+Description=UG-ITD ADROS (Flask + Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/itdadmin
+Environment="PATH=/opt/itdadmin/venv/bin"
+Environment="FLASK_ENV=production"
+EnvironmentFile=/opt/itdadmin/.env
+ExecStart=/opt/itdadmin/venv/bin/gunicorn \
+    --workers 4 \
+    --worker-class sync \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    --access-logfile /var/log/itdadmin/access.log \
+    --error-logfile /var/log/itdadmin/error.log \
+    --log-level info \
+    app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

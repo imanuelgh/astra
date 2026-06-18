@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Requisitions{% endblock %}
+{% block page_title %}Requisitions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <form class="d-flex gap-2 flex-wrap" method="GET">
+    <select name="type" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Types</option>
+      <option value="online" {% if form_type=='online' %}selected{% endif %}>Online</option>
+      <option value="manual" {% if form_type=='manual' %}selected{% endif %}>Manual</option>
+    </select>
+    <select name="status" class="form-select form-select-sm" style="width:130px">
+      <option value="">All Status</option>
+      {% for s in ['pending','approved','rejected','fulfilled'] %}
+      <option value="{{s}}" {% if status==s %}selected{% endif %}>{{s|title}}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-secondary">Filter</button>
+    <a href="{{ url_for('requisitions') }}" class="btn btn-sm btn-light">Clear</a>
+  </form>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('requisitions_create', type='online') }}" class="btn btn-sm btn-ug"><i class="bi bi-file-earmark-plus me-1"></i>Online Form</a>
+    <a href="{{ url_for('requisitions_create', type='manual') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-upload me-1"></i>Upload Manual</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover dt-table mb-0 small" id="tbl-req">
+      <thead class="table-light">
+        <tr>
+          <th>Ref</th><th>Type</th><th>Title</th><th>Requested By</th>
+          <th>Dept</th><th>Amount (GHS)</th><th>Priority</th>
+          <th>Status</th><th>Date</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in items %}
+      <tr>
+        <td>{{r.ref_number}}</td>
+        <td>
+          {% if r.form_type == 'online' %}
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-600" style="font-size:11px">Online</span>
+          {% else %}
+            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 fw-600" style="font-size:11px">Manual</span>
+          {% endif %}
+        </td>
+        <td>{{r.title}}</td>
+        <td>{{r.requested_by}}</td>
+        <td>{{r.department or '—'}}</td>
+        <td>{{'{:,.2f}'.format(r.total_amount or 0)}}</td>
+        <td>
+          <span class="badge-status status-{{r.priority}}">{{r.priority|title}}</span>
+        </td>
+        <td><span class="badge-status status-{{r.status}}">{{r.status|title}}</span></td>
+        <td>{{r.req_date}}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-xs btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#viewModal{{r.id}}" title="View"><i class="bi bi-eye"></i></button>
+            {% if r.status == 'pending' and current_user.has_role('admin','finance') %}
+            <button class="btn btn-xs btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#statusModal{{r.id}}" title="Update Status"><i class="bi bi-check2-circle"></i></button>
+            {% endif %}
+            {% if r.file_path %}
+            <a href="{{ url_for('static', filename='..') }}{{ url_for('uploaded_file', filename=r.file_path) }}" class="btn btn-xs btn-sm btn-light" title="Download"><i class="bi bi-download"></i></a>
+            {% endif %}
+          </div>
+
+          {# View Modal #}
+          <div class="modal fade" id="viewModal{{r.id}}" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+              <div class="modal-header">
+                <h6 class="modal-title"><i class="bi bi-file-earmark-ruled me-2 text-primary"></i>{{r.ref_number}} — {{r.title}}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body small">
+                <div class="row g-2 mb-3">
+                  {% if r.its_code %}<div class="col-6"><span class="text-muted">ITS Code:</span> <strong>{{r.its_code}}</strong></div>{% endif %}
+                  <div class="col-6"><span class="text-muted">Requested By:</span> <strong>{{r.requested_by}}</strong></div>
+                  <div class="col-6"><span class="text-muted">Department:</span> {{r.department or '—'}}</div>
+                  <div class="col-6"><span class="text-muted">Date:</span> {{r.req_date}}</div>
+                  <div class="col-6"><span class="text-muted">Priority:</span> <span class="badge-status status-{{r.priority}}">{{r.priority|title}}</span></div>
+                  <div class="col-6"><span class="text-muted">Status:</span> <span class="badge-status status-{{r.status}}">{{r.status|title}}</span></div>
+                  <div class="col-6"><span class="text-muted">Total (GHS):</span> <strong>{{'{:,.2f}'.format(r.total_amount or 0)}}</strong></div>
+                </div>
+                {% if r.purpose %}<p class="mb-2"><span class="text-muted">Purpose:</span> {{r.purpose}}</p>{% endif %}
+                {% if r._items %}
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light"><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                    {% for it in r._items %}
+                    <tr>
+                      <td>{{it.name}}</td>
+                      <td>{{it.qty}}</td>
+                      <td>{{'{:,.2f}'.format(it.unit_price)}}</td>
+                      <td>{{'{:,.2f}'.format(it.subtotal)}}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot><tr><td colspan="3" class="text-end fw-600">Total</td><td class="fw-600">GHS {{'{:,.2f}'.format(r.total_amount or 0)}}</td></tr></tfoot>
+                  </table>
+                </div>
+                {% endif %}
+                {% if r.notes %}<p class="mt-2 mb-0 text-muted">Notes: {{r.notes}}</p>{% endif %}
+              </div>
+              <div class="modal-footer"><button class="btn btn-sm btn-light" data-bs-dismiss="modal">Close</button></div>
+            </div></div>
+          </div>
+
+          {# Status Modal #}
+          {% if r.status == 'pending' and current_user.has_role('admin','finance') %}
+          <div class="modal fade" id="statusModal{{r.id}}" tabindex="-1">
+            <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+              <div class="modal-header"><h6 class="modal-title">Update {{r.ref_number}}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+              <form method="POST" action="{{ url_for('requisition_status', rid=r.id) }}">
+                <div class="modal-body">
+                  <label class="form-label small">New Status</label>
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="fulfilled">Fulfilled</option>
+                  </select>
+                </div>
+                <div class="modal-footer"><button class="btn btn-sm btn-ug">Update</button></div>
+              </form>
+            </div></div>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

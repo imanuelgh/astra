@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Edit Memo{% endblock %}
+{% block page_title %}Edit Memo — {{memo.ref_number}}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-9">
+<div class="form-card">
+  <h5 class="mb-4 fw-600"><i class="bi bi-pencil me-2 text-warning"></i>Edit Memo</h5>
+  <form method="POST" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label">Title *</label>
+        <input type="text" name="title" class="form-control" value="{{ memo.title }}" required></div>
+      <div class="col-md-6"><label class="form-label">From (Author)</label>
+        <input type="text" name="author_name" class="form-control" value="{{ memo.author_name or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">From Department</label>
+        <input type="text" name="from_dept" class="form-control" value="{{ memo.from_dept or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">To (Dept / Unit / Name)</label>
+        <input type="text" name="to_dept" class="form-control" value="{{ memo.to_dept or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Minuted To (Person Assigned)</label>
+        <input type="text" name="minuted_to_name" class="form-control" value="{{ memo.minuted_to_name or '' }}" placeholder="Enter name of person minuted to"></div>
+      <div class="col-md-3"><label class="form-label">Priority</label>
+        <select name="priority" class="form-select">
+          {% for p in ['low','normal','high','urgent'] %}
+          <option value="{{p}}" {% if memo.priority==p %}selected{% endif %}>{{p|title}}</option>
+          {% endfor %}
+        </select></div>
+      <div class="col-md-3"><label class="form-label">Date</label>
+        <input type="date" name="memo_date" class="form-control" value="{{ memo.memo_date }}"></div>
+      <div class="col-12"><label class="form-label">Body *</label>
+        <textarea name="body" class="form-control" rows="10" required>{{ memo.body }}</textarea></div>
+      <div class="col-12"><label class="form-label">Replace Attachment</label>
+        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.png">
+        {% if memo.file_path %}<div class="form-text">Current: {{memo.file_path.split('/')|last}}</div>{% endif %}
+      </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-ug"><i class="bi bi-save me-1"></i>Save Changes</button>
+      <a href="{{ url_for('memo_detail', mid=memo.id) }}" class="btn btn-light">Cancel</a>
+    </div>
+  </form>
+</div>
+</div></div>
+{% endblock %}
