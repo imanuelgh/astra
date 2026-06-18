@@ -1,6 +1,6 @@
 # ASTRA — Administration Digital Records & Operations System
 
-> **ASTRA** is an internal web platform built for the University of Ghana Information Technology Directorate to manage administrative correspondence, financial records, procurement, dispatch, and reporting — all in one place.
+> **ASTRA** is an internal web platform built for the Universities in Ghana to manage administrative correspondence, financial records, procurement, dispatch, and reporting — all in one place.
 
 ---
 
