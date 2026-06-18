@@ -7,11 +7,10 @@
 ## Login Page
 
 <p align="center">
-  <img src="docs/login-preview.png" alt="ASTRA Login Page" width="720"/>
+  <img src="docs/login-preview.jpeg" alt="ASTRA Login Page" width="720"/>
 </p>
 
-> *Glassmorphism login UI with UG branding — navy/gold palette, animated depth orbs, and liquid glass card.*  
-> *(Add `docs/login-preview.png` — screenshot from your deployment. No real credentials shown.)*
+> *Glassmorphism login UI with UG branding — navy/gold palette, animated depth orbs, and liquid glass card.*
 
 ---
 
