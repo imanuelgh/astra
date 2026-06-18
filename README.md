@@ -12,6 +12,12 @@
 
 > *Glassmorphism login UI with UG branding — navy/gold palette, animated depth orbs, and liquid glass card.*
 
+## Dashboard
+
+<p align="center">
+  <img src="docs/Astra-dashboard.jpeg" alt="ASTRA Dashboard" width="720"/>
+</p>
+
 ---
 
 ## Features
